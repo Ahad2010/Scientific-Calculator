@@ -1,4 +1,4 @@
-
+// head of js
 (function(){
   const cv=document.getElementById('particles');
   const cx=cv.getContext('2d');
