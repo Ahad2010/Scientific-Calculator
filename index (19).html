@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NeonCalc</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Boot Screen -->
+<div class="boot-screen" id="bootScreen">
+  <div class="boot-logo">NEONCALC</div>
+  <div class="boot-bar-wrap"><div class="boot-bar"></div></div>
+  <div class="boot-txt">INITIALIZING SCIENTIFIC ENGINE…</div>
+</div>
+
+<!-- Floating Particles Canvas -->
+<canvas id="particles"></canvas>
+
+<div class="calc-wrap">
+
+  <div class="header">
+    <div class="brand">NEONCALC</div>
+    <div class="mode-row">
+      <span class="badge on" id="bAngle">DEG</span>
+      <span class="badge" id="bShift">SHIFT</span>
+    </div>
+  </div>
+
+  <!-- Scientific Toggle Bar -->
+  <div class="sci-bar" id="sciBar" onclick="toggleSci()">
+    <div class="sci-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 3h6M9 3v7.5L4.5 18A2 2 0 006.3 21h11.4a2 2 0 001.8-3L15 10.5V3"/><circle cx="9" cy="17" r=".8" fill="#4dd9e8"/><circle cx="12.5" cy="19" r=".6" fill="#4dd9e8"/><circle cx="15.5" cy="15.5" r=".7" fill="#4dd9e8"/></svg>
+    </div>
+    <div class="sci-info">
+      <div class="sci-info-top">SCIENTIFIC MODE</div>
+      <div class="sci-info-bot" id="sciLbl">CLICK TO EXPAND FUNCTIONS</div>
+    </div>
+    <div class="sci-pills">
+      <span class="pill tr">TRIG</span>
+      <span class="pill lo">LOG</span>
+      <span class="pill pw">POW</span>
+      <span class="pill mm">MEM</span>
+    </div>
+    <div class="sci-chevron">
+      <svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+    </div>
+  </div>
+
+  <!-- Scientific Panel -->
+  <div class="sci-panel" id="sciPanel">
+    <div class="sec-lbl">MEMORY</div>
+    <div class="row c5">
+      <button class="btn mm" style="--i:0" onclick="mC()">MC</button>
+      <button class="btn mm" style="--i:1" onclick="mR()">MR</button>
+      <button class="btn mm" style="--i:2" onclick="mS()">MS</button>
+      <button class="btn mm" style="--i:3" onclick="mP()">M+</button>
+      <button class="btn mm" style="--i:4" onclick="togAngle()" id="bAngBtn">→RAD</button>
+    </div>
+    <div class="sec-lbl">TRIGONOMETRY</div>
+    <div class="row c5">
+      <button class="btn tr" style="--i:0" id="bSin" onclick="trig('sin')">SIN</button>
+      <button class="btn tr" style="--i:1" id="bCos" onclick="trig('cos')">COS</button>
+      <button class="btn tr" style="--i:2" id="bTan" onclick="trig('tan')">TAN</button>
+      <button class="btn tr" style="--i:3" id="bSinh" onclick="fn('sinh')">SINh</button>
+      <button class="btn fn" style="--i:4" id="bShiftBtn" onclick="togShift()">SHIFT</button>
+    </div>
+    <div class="sec-lbl">LOGARITHMS & ROOTS</div>
+    <div class="row c5">
+      <button class="btn fn" style="--i:0" onclick="fn('log')">LOG</button>
+      <button class="btn fn" style="--i:1" onclick="fn('ln')">LN</button>
+      <button class="btn fn" style="--i:2" onclick="fn('log2')">LOG₂</button>
+      <button class="btn fn" style="--i:3" onclick="fn('sqrt')">√x</button>
+      <button class="btn fn" style="--i:4" onclick="fn('cbrt')">∛x</button>
+    </div>
+    <div class="sec-lbl">POWERS & CONSTANTS</div>
+    <div class="row c5">
+      <button class="btn fn" style="--i:0" onclick="pow('sq')">x²</button>
+      <button class="btn fn" style="--i:1" onclick="pow('cu')">x³</button>
+      <button class="btn fn" style="--i:2" onclick="pow('y')">xʸ</button>
+      <button class="btn fn" style="--i:3" onclick="fn('exp10')">10ˣ</button>
+      <button class="btn fn" style="--i:4" onclick="fn('expE')">eˣ</button>
+    </div>
+    <div class="row c5" style="margin-top:var(--gap)">
+      <button class="btn fn" style="--i:0" onclick="fn('abs')">|x|</button>
+      <button class="btn fn" style="--i:1" onclick="fn('inv')">1/x</button>
+      <button class="btn fn" style="--i:2" onclick="fn('fact')">x!</button>
+      <button class="btn fn" style="--i:3" onclick="putC('pi')">π</button>
+      <button class="btn fn" style="--i:4" onclick="putC('e')">e</button>
+    </div>
+  </div>
+
+  <!-- Main Calculator -->
+  <div class="calc-body">
+
+    <!-- Circuit corner dots -->
+    <div class="corner-dot" style="top:8px;left:8px;"></div>
+    <div class="corner-dot" style="top:8px;right:8px;animation-delay:.6s"></div>
+    <div class="corner-dot" style="bottom:8px;left:8px;animation-delay:1.1s"></div>
+    <div class="corner-dot" style="bottom:8px;right:8px;animation-delay:1.7s"></div>
+
+    <div class="display" id="displayBox">
+      <div class="flash-overlay" id="flashOverlay"></div>
+      <div class="disp-top">
+        <span class="disp-angle" id="dispA">DEG</span>
+        <span class="disp-mem" id="memDot">M</span>
+      </div>
+      <div class="disp-hist" id="hist"></div>
+      <div class="disp-val" id="disp">0</div>
+    </div>
+
+    <div class="row c4">
+      <button class="btn cl" style="--i:0" onclick="AC()">AC</button>
+      <button class="btn cl" style="--i:1" onclick="DEL()">⌫</button>
+      <button class="btn op" style="--i:2" onclick="sym('±')">±</button>
+      <button class="btn op" style="--i:3" onclick="sym('÷')">÷</button>
+    </div>
+    <div class="row c4">
+      <button class="btn n" style="--i:0" onclick="dig('7')">7</button>
+      <button class="btn n" style="--i:1" onclick="dig('8')">8</button>
+      <button class="btn n" style="--i:2" onclick="dig('9')">9</button>
+      <button class="btn op" style="--i:3" onclick="sym('×')">×</button>
+    </div>
+    <div class="row c4">
+      <button class="btn n" style="--i:0" onclick="dig('4')">4</button>
+      <button class="btn n" style="--i:1" onclick="dig('5')">5</button>
+      <button class="btn n" style="--i:2" onclick="dig('6')">6</button>
+      <button class="btn op" style="--i:3" onclick="sym('−')">−</button>
+    </div>
+    <div class="row c4">
+      <button class="btn n" style="--i:0" onclick="dig('1')">1</button>
+      <button class="btn n" style="--i:1" onclick="dig('2')">2</button>
+      <button class="btn n" style="--i:2" onclick="dig('3')">3</button>
+      <button class="btn op" style="--i:3" onclick="sym('+')">+</button>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+      <button class="btn n" style="--i:0" onclick="dig('0')">0</button>
+      <button class="btn n" style="--i:1" onclick="dot()">.</button>
+      <button class="btn op" style="--i:2" onclick="sym('()')">( )</button>
+      <button class="btn eq" style="--i:3" id="btnEq" onclick="calc()">=</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
